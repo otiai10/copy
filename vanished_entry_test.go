@@ -10,10 +10,22 @@ import (
 
 // vanishingFS lists an extra entry that disappears before it can be stat'ed,
 // like a temporary file removed between reading a directory and copying it.
+//
+// Copy joins paths with filepath.Join, so names arrive with OS separators;
+// convert them to the slash-separated form fs.FS expects so the test also
+// runs on Windows.
 type vanishingFS struct{ fstest.MapFS }
 
+func (v vanishingFS) Open(name string) (fs.File, error) {
+	return v.MapFS.Open(filepath.ToSlash(name))
+}
+
+func (v vanishingFS) Stat(name string) (fs.FileInfo, error) {
+	return v.MapFS.Stat(filepath.ToSlash(name))
+}
+
 func (v vanishingFS) ReadDir(name string) ([]fs.DirEntry, error) {
-	entries, err := v.MapFS.ReadDir(name)
+	entries, err := v.MapFS.ReadDir(filepath.ToSlash(name))
 	if err != nil {
 		return nil, err
 	}
