@@ -192,6 +192,10 @@ func dcopy(srcdir, destdir string, info os.FileInfo, opt Options) (err error) {
 	for _, e := range entries {
 		info, err := e.Info()
 		if err != nil {
+			if os.IsNotExist(err) {
+				// The entry was removed after the directory was read.
+				continue
+			}
 			return err
 		}
 		contents = append(contents, info)
