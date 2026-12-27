@@ -116,6 +116,9 @@ func fcopy(src, dest string, info os.FileInfo, opt Options) (err error) {
 		return err
 	}
 	chmodfunc(&err)
+	if err != nil {
+		return err
+	}
 
 	var buf []byte = nil
 	var w io.Writer = f
@@ -138,7 +141,9 @@ func fcopy(src, dest string, info os.FileInfo, opt Options) (err error) {
 	}
 
 	if opt.Sync {
-		err = f.Sync()
+		if err = f.Sync(); err != nil {
+			return err
+		}
 	}
 
 	if opt.PreserveOwner {
