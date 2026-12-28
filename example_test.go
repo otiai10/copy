@@ -3,6 +3,7 @@ package copy
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -41,4 +42,36 @@ func ExampleOptions() {
 	// Error: <nil>
 	// Skipped: true
 
+}
+
+func ExampleOptions_onDirExists() {
+	dest, err := os.MkdirTemp("", "copy-example-")
+	if err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(dest)
+
+	// The source contains README.md and .git-like/HEAD.
+	if err := os.Mkdir(filepath.Join(dest, ".git-like"), 0755); err != nil {
+		panic(err)
+	}
+	err = Copy("test/data/example", dest, Options{
+		OnDirExists: func(src, dest string) DirExistsAction {
+			fmt.Println("Skipping", filepath.Base(dest))
+			return Untouchable
+		},
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	_, err = os.Stat(filepath.Join(dest, "README.md"))
+	fmt.Println("README.md copied:", err == nil)
+	_, err = os.Stat(filepath.Join(dest, ".git-like", "HEAD"))
+	fmt.Println("HEAD skipped:", os.IsNotExist(err))
+
+	// Output:
+	// Skipping .git-like
+	// README.md copied: true
+	// HEAD skipped: true
 }
