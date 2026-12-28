@@ -15,7 +15,8 @@ type Options struct {
 	// OnSymlink can specify what to do on symlink
 	OnSymlink func(src string) SymlinkAction
 
-	// OnDirExists can specify what to do when there is a directory already existing in destination.
+	// OnDirExists chooses how to handle an existing destination directory.
+	// Copy skips this callback for the exact destination path passed to it.
 	OnDirExists func(src, dest string) DirExistsAction
 
 	// OnErr lets called decide whether or not to continue on particular copy error.
